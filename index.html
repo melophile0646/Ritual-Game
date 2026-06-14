@@ -1,229 +1,482 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ritual of Fortune</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --color-background-primary: #ffffff;
-      --color-background-secondary: #f5f5f2;
-      --color-text-primary: #1a1a18;
-      --color-text-secondary: #5f5e5a;
-      --color-border-tertiary: rgba(0,0,0,0.12);
-      --color-border-secondary: rgba(0,0,0,0.25);
-      --border-radius-md: 8px;
-      --border-radius-lg: 12px;
-      --font-sans: system-ui, sans-serif;
+      --bg:       #07070f;
+      --surface:  #0f0f1e;
+      --card:     #13132a;
+      --card2:    #181834;
+      --border:   rgba(139,124,248,0.13);
+      --border-g: rgba(201,168,76,0.5);
+      --gold:     #c9a84c;
+      --gold-l:   #f2d878;
+      --gold-dim: rgba(201,168,76,0.1);
+      --violet:   #8b7cf8;
+      --v-dim:    rgba(139,124,248,0.13);
+      --rose:     #e06b8b;
+      --sage:     #6bcfb0;
+      --text:     #edeaf8;
+      --text2:    rgba(237,234,248,0.5);
+      --text3:    rgba(237,234,248,0.25);
+      --r-sm:     12px;
+      --r-md:     18px;
+      --r-lg:     26px;
+      --r-xl:     32px;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --color-background-primary: #1a1a18;
-        --color-background-secondary: #242422;
-        --color-text-primary: #e8e6de;
-        --color-text-secondary: #9c9a92;
-        --color-border-tertiary: rgba(255,255,255,0.1);
-        --color-border-secondary: rgba(255,255,255,0.2);
-      }
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: var(--color-background-secondary);
-      font-family: var(--font-sans);
+      background: var(--bg);
+      font-family: 'Inter', system-ui, sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
+      padding: 24px 16px;
+      overflow-x: hidden;
     }
-    #game { width: 100%; max-width: 480px; }
+
+    /* ── STARS ── */
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .s { position: absolute; border-radius: 50%; background: #fff; opacity: 0; animation: tw var(--d,4s) var(--dl,0s) infinite; }
+    @keyframes tw { 0%,100%{opacity:0} 50%{opacity:var(--op,.4)} }
+
+    /* ── AMBIENT ── */
+    .amb { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+    .a1 { width:550px;height:550px; background:rgba(139,124,248,0.06); top:-180px;left:-180px; }
+    .a2 { width:400px;height:400px; background:rgba(201,168,76,0.05); bottom:-100px;right:-100px; }
+
+    /* ── WRAP ── */
+    #game {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* ── HEADER ── */
+    .hdr { text-align: center; padding: 8px 0 4px; }
+    .hdr-eye { font-size: 28px; margin-bottom: 10px; filter: drop-shadow(0 0 12px rgba(201,168,76,0.5)); }
+    .hdr-title {
+      font-family: 'Cinzel', serif;
+      font-size: 26px; font-weight: 900;
+      letter-spacing: 0.22em;
+      background: linear-gradient(135deg, #fff 0%, var(--gold-l) 45%, var(--violet) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 6px;
+    }
+    .hdr-sub { font-size: 12px; letter-spacing: 0.25em; color: var(--text3); font-family: 'Cinzel', serif; }
+
+    /* ── MAIN CARD ── */
     .altar {
-      background: var(--color-background-secondary);
-      border: 0.5px solid var(--color-border-tertiary);
-      border-radius: var(--border-radius-lg);
-      padding: 1.5rem;
-      text-align: center;
-      margin-bottom: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 28px 24px 24px;
+      position: relative; overflow: hidden;
     }
-    .title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; letter-spacing: 0.04em; }
-    .subtitle { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.25rem; }
-    .ritual-circle { width: 160px; height: 160px; margin: 0 auto 1.25rem; position: relative; display: flex; align-items: center; justify-content: center; }
-    .ritual-circle svg { position: absolute; top: 0; left: 0; }
-    .center-symbol { font-size: 48px; z-index: 1; position: relative; transition: transform 0.4s ease; user-select: none; line-height: 1; }
-    .spin { animation: spinout 1.2s ease forwards; }
-    @keyframes spinout {
-      0%   { transform: rotate(0deg) scale(1); }
-      40%  { transform: rotate(360deg) scale(1.3); }
-      70%  { transform: rotate(700deg) scale(0.9); }
-      100% { transform: rotate(720deg) scale(1); }
+    .altar::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% -10%, rgba(139,124,248,0.1) 0%, transparent 60%);
+      pointer-events: none;
     }
-    .offerings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
-    .offering-btn {
-      background: var(--color-background-primary);
-      border: 0.5px solid var(--color-border-secondary);
-      border-radius: var(--border-radius-md);
-      padding: 10px 4px;
+
+    /* ── SIGIL ── */
+    .sigil-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
+    .sigil { width: 172px; height: 172px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .sigil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .r-spin  { animation: rspin 22s linear infinite; transform-origin: center; }
+    .r-spin2 { animation: rspin 14s linear infinite reverse; transform-origin: center; }
+    @keyframes rspin { to { transform: rotate(360deg); } }
+
+    .oracle {
+      font-size: 54px; position: relative; z-index: 2; line-height: 1;
+      user-select: none;
+      filter: drop-shadow(0 0 16px rgba(139,124,248,0.35));
+      transition: filter .3s;
+    }
+    .oracle.casting {
+      animation: ritual 1.5s cubic-bezier(.36,.07,.19,.97) forwards;
+    }
+    @keyframes ritual {
+      0%   { transform: scale(1) rotate(0); filter: drop-shadow(0 0 6px rgba(139,124,248,0.3)); }
+      35%  { transform: scale(1.55) rotate(200deg); filter: drop-shadow(0 0 28px rgba(201,168,76,0.9)); }
+      65%  { transform: scale(0.8) rotate(620deg); filter: drop-shadow(0 0 36px rgba(139,124,248,1)); }
+      100% { transform: scale(1) rotate(720deg); filter: drop-shadow(0 0 16px rgba(139,124,248,0.35)); }
+    }
+
+    /* ── PIPS ── */
+    .pips { display: flex; gap: 7px; margin-top: 14px; }
+    .pip {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(139,124,248,0.12);
+      border: 1px solid rgba(139,124,248,0.18);
+      transition: all .4s ease;
+    }
+    .pip.on { background: var(--violet); border-color: var(--violet); box-shadow: 0 0 8px var(--violet); }
+
+    /* ── SECTION LABEL ── */
+    .slabel {
+      font-family: 'Cinzel', serif;
+      font-size: 9.5px; letter-spacing: 0.35em; color: var(--text3);
+      text-transform: uppercase; margin-bottom: 11px;
+    }
+
+    /* ── OFFERINGS ── */
+    .off-section { margin-bottom: 20px; }
+    .offerings { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .off {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 6px 12px;
       cursor: pointer;
-      font-size: 13px;
-      color: var(--color-text-secondary);
-      transition: all 0.15s;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: all .18s ease;
+      position: relative; overflow: hidden;
     }
-    .offering-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
-    .offering-btn.selected { border-color: #7F77DD; color: #3C3489; background: #EEEDFE; }
-    .offering-btn .icon { font-size: 22px; }
-    .cast-btn {
-      width: 100%; padding: 12px; font-size: 15px; font-weight: 500;
-      background: var(--color-background-primary);
-      border: 0.5px solid var(--color-border-secondary);
-      border-radius: var(--border-radius-md);
-      cursor: pointer; color: var(--color-text-primary);
-      transition: all 0.15s; margin-bottom: 1rem;
+    .off::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(201,168,76,0.1), transparent 65%);
+      opacity: 0; transition: opacity .18s;
     }
-    .cast-btn:hover { background: var(--color-background-secondary); }
-    .cast-btn:active { transform: scale(0.98); }
-    .cast-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-    .result-card {
-      background: var(--color-background-primary);
-      border: 0.5px solid var(--color-border-tertiary);
-      border-radius: var(--border-radius-lg);
-      padding: 1.25rem; min-height: 80px;
-      display: flex; align-items: center; gap: 12px;
-      margin-bottom: 1rem; transition: opacity 0.3s;
+    .off:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-2px); }
+    .off:hover::after { opacity: 1; }
+    .off.on {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      box-shadow: 0 0 22px rgba(201,168,76,0.12), inset 0 0 16px rgba(201,168,76,0.06);
     }
-    .result-icon { font-size: 32px; flex-shrink: 0; }
-    .result-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 2px; }
-    .result-text { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
-    .result-fortune { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; font-style: italic; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px; text-align: center; }
-    .stat-num { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
-    .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
-    .streak-bar { display: flex; gap: 4px; justify-content: center; margin: 0.75rem 0; }
-    .pip { width: 10px; height: 10px; border-radius: 50%; background: var(--color-border-tertiary); transition: background 0.3s; }
-    .pip.lit { background: #7F77DD; }
+    .off.on::after { opacity: 1; }
+    .off-icon { font-size: 24px; line-height: 1; position: relative; z-index: 1; }
+    .off-name { font-size: 11px; color: var(--text2); letter-spacing: 0.04em; position: relative; z-index: 1; }
+    .off.on .off-name { color: var(--gold-l); }
+
+    /* ── CAST BTN ── */
+    .cast-wrap { margin-bottom: 0; }
+    .cast {
+      width: 100%; padding: 14px 20px;
+      font-family: 'Cinzel', serif; font-size: 12.5px; letter-spacing: 0.2em;
+      background: transparent;
+      border: 1px solid rgba(139,124,248,0.3);
+      border-radius: var(--r-md);
+      color: var(--text2); cursor: pointer;
+      transition: all .22s ease;
+      position: relative; overflow: hidden;
+    }
+    .cast::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(139,124,248,0.07), rgba(201,168,76,0.07));
+      opacity: 0; transition: opacity .22s;
+    }
+    .cast:not(:disabled):hover {
+      border-color: var(--gold);
+      color: var(--gold-l);
+      box-shadow: 0 0 28px rgba(201,168,76,0.18);
+    }
+    .cast:not(:disabled):hover::before { opacity: 1; }
+    .cast:not(:disabled):active { transform: scale(0.985); }
+    .cast:disabled { opacity: 0.3; cursor: default; }
+    .cast span { position: relative; z-index: 1; }
+
+    /* ── DIVIDER ── */
+    .div {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    /* ── RESULT ── */
+    .result {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      display: flex; gap: 14px; align-items: center;
+      min-height: 86px;
+      position: relative; overflow: hidden;
+      transition: opacity .3s ease, border-color .4s ease;
+    }
+    .result::before {
+      content: ''; position: absolute; inset: 0;
+      opacity: 0; transition: opacity .5s; pointer-events: none;
+    }
+    .result.t-legendary { border-color: rgba(201,168,76,0.4); }
+    .result.t-legendary::before { background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.14), transparent 60%); opacity: 1; }
+    .result.t-blessed   { border-color: rgba(139,124,248,0.4); }
+    .result.t-blessed::before   { background: radial-gradient(ellipse at 50% 0%, rgba(139,124,248,0.12), transparent 60%); opacity: 1; }
+    .result.t-favoured  { border-color: rgba(107,207,176,0.3); }
+    .result.t-favoured::before  { background: radial-gradient(ellipse at 50% 0%, rgba(107,207,176,0.1), transparent 60%); opacity: 1; }
+    .result.t-cursed    { border-color: rgba(224,107,139,0.3); }
+    .result.t-cursed::before    { background: radial-gradient(ellipse at 50% 0%, rgba(224,107,139,0.1), transparent 60%); opacity: 1; }
+    .result.t-doomed    { border-color: rgba(180,60,60,0.4); }
+    .result.t-doomed::before    { background: radial-gradient(ellipse at 50% 0%, rgba(180,60,60,0.12), transparent 60%); opacity: 1; }
+
+    .r-icon { font-size: 34px; flex-shrink: 0; line-height: 1; z-index: 1; }
+    .r-body { z-index: 1; }
+    .r-eye { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.3em; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; }
+    .r-title { font-family: 'Cinzel', serif; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .r-title.t-legendary { color: var(--gold-l); }
+    .r-title.t-blessed   { color: #c4bdff; }
+    .r-title.t-favoured  { color: var(--sage); }
+    .r-title.t-cursed    { color: var(--rose); }
+    .r-title.t-doomed    { color: #e06060; }
+    .r-fortune { font-size: 12.5px; color: var(--text2); font-style: italic; line-height: 1.55; }
+
+    /* ── STATS ── */
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 10px; text-align: center;
+    }
+    .stat-n {
+      font-family: 'Cinzel', serif;
+      font-size: 22px; font-weight: 600;
+      color: var(--text); line-height: 1; margin-bottom: 5px;
+    }
+    .stat-l { font-size: 10px; letter-spacing: 0.18em; color: var(--text3); text-transform: uppercase; }
+
+    /* ── FOOTER ── */
+    .ftr { text-align: center; padding: 4px 0; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.2em; color: var(--text3); }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: var(--card2); border: 1px solid var(--border-g);
+      border-radius: 40px; padding: 11px 24px;
+      font-size: 13px; color: var(--text);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none; z-index: 999; white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media(max-width:380px){
+      .altar { padding: 22px 16px 18px; }
+      .hdr-title { font-size: 22px; }
+    }
   </style>
 </head>
 <body>
-  <div id="game">
-    <div class="altar">
-      <div class="title">The Ritual of Fortune</div>
-      <div class="subtitle">Choose your offering. Cast your fate.</div>
-      <div class="ritual-circle">
-        <svg width="160" height="160" viewBox="0 0 160 160">
-          <circle cx="80" cy="80" r="74" fill="none" stroke="#CECBF6" stroke-width="1" stroke-dasharray="6 4"/>
-          <circle cx="80" cy="80" r="58" fill="none" stroke="#AFA9EC" stroke-width="0.5"/>
-          <circle cx="80" cy="80" r="40" fill="none" stroke="#CECBF6" stroke-width="0.5" stroke-dasharray="2 6"/>
-          <circle cx="80" cy="8"   r="4" fill="#7F77DD" opacity="0.6"/>
-          <circle cx="150" cy="80" r="3" fill="#AFA9EC" opacity="0.5"/>
-          <circle cx="80" cy="152" r="4" fill="#7F77DD" opacity="0.6"/>
-          <circle cx="10" cy="80"  r="3" fill="#AFA9EC" opacity="0.5"/>
-          <circle cx="130" cy="24" r="2.5" fill="#534AB7" opacity="0.4"/>
-          <circle cx="136" cy="136" r="2.5" fill="#534AB7" opacity="0.4"/>
-          <circle cx="24" cy="136" r="2.5" fill="#534AB7" opacity="0.4"/>
-          <circle cx="24" cy="24"  r="2.5" fill="#534AB7" opacity="0.4"/>
+
+<div id="stars"></div>
+<div class="amb a1"></div>
+<div class="amb a2"></div>
+
+<div id="game">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-eye">🔮</div>
+    <div class="hdr-title">RITUAL</div>
+    <div class="hdr-sub">Fortune Oracle</div>
+  </div>
+
+  <!-- ALTAR -->
+  <div class="altar">
+
+    <!-- SIGIL -->
+    <div class="sigil-wrap">
+      <div class="sigil">
+        <!-- outer rotating ring -->
+        <svg viewBox="0 0 172 172" class="r-spin">
+          <circle cx="86" cy="86" r="82" fill="none" stroke="#c9a84c" stroke-width="0.6" stroke-dasharray="5 9" opacity="0.35"/>
+          <circle cx="86" cy="4"   r="3.5" fill="#c9a84c" opacity="0.55"/>
+          <circle cx="168" cy="86" r="3"   fill="#c9a84c" opacity="0.4"/>
+          <circle cx="86" cy="168" r="3.5" fill="#c9a84c" opacity="0.55"/>
+          <circle cx="4"  cy="86"  r="3"   fill="#c9a84c" opacity="0.4"/>
+          <circle cx="141" cy="27" r="2.2" fill="#8b7cf8" opacity="0.4"/>
+          <circle cx="141" cy="145" r="2.2" fill="#8b7cf8" opacity="0.4"/>
+          <circle cx="27" cy="145" r="2.2" fill="#8b7cf8" opacity="0.4"/>
+          <circle cx="27" cy="27"  r="2.2" fill="#8b7cf8" opacity="0.4"/>
         </svg>
-        <div class="center-symbol" id="symbol">🌑</div>
+        <!-- inner reverse ring -->
+        <svg viewBox="0 0 172 172" class="r-spin2" style="position:absolute;inset:0;">
+          <circle cx="86" cy="86" r="62" fill="none" stroke="#8b7cf8" stroke-width="0.5" stroke-dasharray="2 11" opacity="0.3"/>
+          <polygon points="86,24 148,148 24,148" fill="none" stroke="#8b7cf8" stroke-width="0.4" opacity="0.15"/>
+        </svg>
+        <!-- static inner -->
+        <svg viewBox="0 0 172 172" style="position:absolute;inset:0;">
+          <circle cx="86" cy="86" r="40" fill="none" stroke="#c9a84c" stroke-width="0.4" opacity="0.18"/>
+        </svg>
+        <div class="oracle" id="symbol">🌑</div>
       </div>
-      <div class="streak-bar">
+      <div class="pips">
         <div class="pip" id="p0"></div>
         <div class="pip" id="p1"></div>
         <div class="pip" id="p2"></div>
         <div class="pip" id="p3"></div>
         <div class="pip" id="p4"></div>
       </div>
+    </div>
+
+    <!-- OFFERINGS -->
+    <div class="off-section">
+      <div class="slabel">Choose your offering</div>
       <div class="offerings">
-        <button class="offering-btn" onclick="pick('candle','🕯️','candle')" id="o-candle"><span class="icon">🕯️</span>Candle</button>
-        <button class="offering-btn" onclick="pick('incense','🌿','incense')" id="o-incense"><span class="icon">🌿</span>Incense</button>
-        <button class="offering-btn" onclick="pick('crystal','💎','crystal')" id="o-crystal"><span class="icon">💎</span>Crystal</button>
-        <button class="offering-btn" onclick="pick('coin','🪙','coin')" id="o-coin"><span class="icon">🪙</span>Gold coin</button>
-        <button class="offering-btn" onclick="pick('flower','🌸','flower')" id="o-flower"><span class="icon">🌸</span>Blossom</button>
-        <button class="offering-btn" onclick="pick('feather','🪶','feather')" id="o-feather"><span class="icon">🪶</span>Feather</button>
+        <button class="off" onclick="pick('candle','🕯️','candle')" id="o-candle">
+          <span class="off-icon">🕯️</span><span class="off-name">Candle</span>
+        </button>
+        <button class="off" onclick="pick('incense','🌿','incense')" id="o-incense">
+          <span class="off-icon">🌿</span><span class="off-name">Incense</span>
+        </button>
+        <button class="off" onclick="pick('crystal','💎','crystal')" id="o-crystal">
+          <span class="off-icon">💎</span><span class="off-name">Crystal</span>
+        </button>
+        <button class="off" onclick="pick('coin','🪙','coin')" id="o-coin">
+          <span class="off-icon">🪙</span><span class="off-name">Gold Coin</span>
+        </button>
+        <button class="off" onclick="pick('flower','🌸','flower')" id="o-flower">
+          <span class="off-icon">🌸</span><span class="off-name">Blossom</span>
+        </button>
+        <button class="off" onclick="pick('feather','🪶','feather')" id="o-feather">
+          <span class="off-icon">🪶</span><span class="off-name">Feather</span>
+        </button>
       </div>
-      <button class="cast-btn" id="cast-btn" onclick="cast()" disabled>Choose an offering first</button>
     </div>
-    <div class="result-card" id="result-card">
-      <div class="result-icon" id="r-icon">🌑</div>
-      <div>
-        <div class="result-label">Awaiting your offering...</div>
-        <div class="result-text" id="r-text">The spirits are silent.</div>
-        <div class="result-fortune" id="r-fortune"></div>
-      </div>
+
+    <!-- CAST -->
+    <div class="cast-wrap">
+      <button class="cast" id="cast-btn" onclick="cast()" disabled>
+        <span id="cast-lbl">Select an offering to begin</span>
+      </button>
     </div>
-    <div class="stats-row">
-      <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-label">Rituals cast</div></div>
-      <div class="stat"><div class="stat-num" id="s-blessed">0</div><div class="stat-label">Blessings</div></div>
-      <div class="stat"><div class="stat-num" id="s-streak">0</div><div class="stat-label">Best streak</div></div>
+
+  </div><!-- /altar -->
+
+  <!-- RESULT -->
+  <div class="result" id="result-card">
+    <div class="r-icon" id="r-icon">🌑</div>
+    <div class="r-body">
+      <div class="r-eye" id="r-eye">Awaiting your offering</div>
+      <div class="r-title" id="r-title">The spirits are silent.</div>
+      <div class="r-fortune" id="r-fortune">Make your offering and cast the ritual.</div>
     </div>
   </div>
-  <script>
-    const OUTCOMES = [
-      { tier:'legendary', icon:'✨', label:'Legendary Fortune', weight:3,
-        fortunes:['The universe bends in your favour.','A rare gift — the stars have aligned.','Fortune beyond measure comes your way.'] },
-      { tier:'blessed', icon:'🌟', label:'Blessed!', weight:18,
-        fortunes:['The spirits smile upon you today.','Good luck flows through your veins.','A bright omen shines above you.'] },
-      { tier:'favoured', icon:'🌙', label:'Favoured', weight:32,
-        fortunes:['A gentle push from the unseen realm.','Fortune favours the faithful.','Small blessings accumulate into greatness.'] },
-      { tier:'neutral', icon:'🌑', label:'The veil is thin…', weight:28,
-        fortunes:['The spirits observe in silence.','Neither shadow nor light — balance holds.','A moment of stillness before the tide.'] },
-      { tier:'cursed', icon:'🌫️', label:'Ill omen', weight:13,
-        fortunes:['A shadow passes — but shadows move on.','The ritual demands patience. Try again.','Fortune retreats before it returns.'] },
-      { tier:'doomed', icon:'💀', label:'Doom befalls you', weight:6,
-        fortunes:['The spirits demand a greater offering.','Dark forces intervene — resist and cast again.','Even doom is a teacher.'] },
-    ];
-    const OFFERING_BONUS = { candle:'blessed', crystal:'legendary', coin:'favoured', incense:'blessed', flower:'favoured', feather:'neutral' };
-    let selected = null, total = 0, blessings = 0, bestStreak = 0, currentStreak = 0;
-    function pick(id, icon, key) {
-      document.querySelectorAll('.offering-btn').forEach(b => b.classList.remove('selected'));
-      document.getElementById('o-'+id).classList.add('selected');
-      selected = { key, icon };
-      const btn = document.getElementById('cast-btn');
-      btn.disabled = false;
-      btn.textContent = 'Cast the ritual';
-    }
-    function weightedRoll(key) {
-      const bonus = OFFERING_BONUS[key];
-      const weights = OUTCOMES.map(o => o.tier === bonus ? o.weight * 2.2 : o.weight);
-      const tot = weights.reduce((a,b)=>a+b,0);
-      let r = Math.random() * tot;
-      for (let i=0;i<OUTCOMES.length;i++){ r -= weights[i]; if(r<=0) return OUTCOMES[i]; }
-      return OUTCOMES[OUTCOMES.length-1];
-    }
-    function cast() {
-      if (!selected) return;
-      const btn = document.getElementById('cast-btn');
-      btn.disabled = true; btn.textContent = 'The ritual is turning…';
-      const sym = document.getElementById('symbol');
-      sym.textContent = selected.icon;
-      sym.classList.remove('spin');
-      void sym.offsetWidth;
-      sym.classList.add('spin');
-      setTimeout(()=>{
-        const outcome = weightedRoll(selected.key);
-        const fortune = outcome.fortunes[Math.floor(Math.random()*outcome.fortunes.length)];
-        total++;
-        const good = ['legendary','blessed','favoured'].includes(outcome.tier);
-        if (good) { blessings++; currentStreak++; } else { currentStreak=0; }
-        if (currentStreak > bestStreak) bestStreak = currentStreak;
-        document.getElementById('s-total').textContent = total;
-        document.getElementById('s-blessed').textContent = blessings;
-        document.getElementById('s-streak').textContent = bestStreak;
-        for(let i=0;i<5;i++) document.getElementById('p'+i).classList.toggle('lit', i < currentStreak);
-        sym.textContent = outcome.icon;
-        const rc = document.getElementById('result-card');
-        rc.style.opacity='0';
-        setTimeout(()=>{
-          document.getElementById('r-icon').textContent = outcome.icon;
-          document.querySelector('#result-card .result-label').textContent = 'The spirits have spoken:';
-          document.getElementById('r-text').textContent = outcome.label;
-          document.getElementById('r-fortune').textContent = '"' + fortune + '"';
-          rc.style.opacity='1';
-        },150);
-        btn.disabled = false;
-        btn.textContent = 'Cast again';
-      }, 1300);
-    }
-  </script>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">Rituals</div></div>
+    <div class="stat"><div class="stat-n" id="s-blessed">0</div><div class="stat-l">Blessings</div></div>
+    <div class="stat"><div class="stat-n" id="s-streak">0</div><div class="stat-l">Best Streak</div></div>
+  </div>
+
+  <div class="ftr">Est. in the unseen realm</div>
+
+</div><!-- /game -->
+
+<div id="toast"></div>
+
+<script>
+/* STARS */
+const sf = document.getElementById('stars');
+for(let i=0;i<110;i++){
+  const el=document.createElement('div'); el.className='s';
+  const sz=Math.random()*1.7+0.4;
+  el.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*5+2).toFixed(1)}s;--dl:${(Math.random()*9).toFixed(1)}s;--op:${(Math.random()*.45+.1).toFixed(2)}`;
+  sf.appendChild(el);
+}
+
+/* DATA */
+const OUTCOMES = [
+  { tier:'legendary', icon:'✨', label:'Legendary Fortune', weight:3,
+    fortunes:['The cosmos bends entirely in your favour.','A gift so rare even the stars take notice.','Fortune of a magnitude seen once in lifetimes.'] },
+  { tier:'blessed', icon:'🌟', label:'Blessed', weight:18,
+    fortunes:['The spirits smile upon you today.','Good fortune flows through every decision you make.','A bright omen illuminates your path ahead.'] },
+  { tier:'favoured', icon:'🌙', label:'Favoured', weight:32,
+    fortunes:['A gentle hand guides you from the unseen realm.','Fortune favours the faithful and the patient.','Small blessings accumulate into greatness.'] },
+  { tier:'neutral', icon:'🌑', label:'The Veil Remains', weight:28,
+    fortunes:['The spirits observe without judgement.','Balance holds — neither shadow nor light prevails.','Stillness always precedes the turning tide.'] },
+  { tier:'cursed', icon:'🌫️', label:'Ill Omen', weight:13,
+    fortunes:['A shadow passes — but shadows always move on.','The ritual demands more patience. Try once more.','Fortune retreats before it returns stronger.'] },
+  { tier:'doomed', icon:'💀', label:'Doom Falls', weight:6,
+    fortunes:['The spirits demand a greater sacrifice.','Dark forces intercede — resist and cast again.','Even doom carries a lesson for the wise.'] },
+];
+
+const BONUS = { candle:'blessed', crystal:'legendary', coin:'favoured', incense:'blessed', flower:'favoured', feather:'neutral' };
+let selected=null, total=0, blessings=0, best=0, streak=0;
+
+function pick(id,icon,key){
+  document.querySelectorAll('.off').forEach(b=>b.classList.remove('on'));
+  document.getElementById('o-'+id).classList.add('on');
+  selected={key,icon};
+  document.getElementById('cast-btn').disabled=false;
+  document.getElementById('cast-lbl').textContent='Cast the Ritual';
+}
+
+function roll(key){
+  const bonus=BONUS[key];
+  const w=OUTCOMES.map(o=>o.tier===bonus?o.weight*2.4:o.weight);
+  const tot=w.reduce((a,b)=>a+b,0);
+  let r=Math.random()*tot;
+  for(let i=0;i<OUTCOMES.length;i++){r-=w[i];if(r<=0)return OUTCOMES[i];}
+  return OUTCOMES[OUTCOMES.length-1];
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function cast(){
+  if(!selected)return;
+  const btn=document.getElementById('cast-btn');
+  btn.disabled=true;
+  document.getElementById('cast-lbl').textContent='The ritual turns…';
+
+  const sym=document.getElementById('symbol');
+  sym.textContent=selected.icon;
+  sym.classList.remove('casting');
+  void sym.offsetWidth;
+  sym.classList.add('casting');
+
+  setTimeout(()=>{
+    const out=roll(selected.key);
+    const fortune=out.fortunes[Math.floor(Math.random()*out.fortunes.length)];
+
+    total++;
+    const good=['legendary','blessed','favoured'].includes(out.tier);
+    if(good){blessings++;streak++;}else{streak=0;}
+    if(streak>best)best=streak;
+
+    document.getElementById('s-total').textContent=total;
+    document.getElementById('s-blessed').textContent=blessings;
+    document.getElementById('s-streak').textContent=best;
+
+    for(let i=0;i<5;i++) document.getElementById('p'+i).classList.toggle('on',i<streak);
+
+    sym.textContent=out.icon;
+
+    const rc=document.getElementById('result-card');
+    rc.style.opacity='0';
+    setTimeout(()=>{
+      rc.className='result t-'+out.tier;
+      document.getElementById('r-icon').textContent=out.icon;
+      document.getElementById('r-eye').textContent='The oracle has spoken';
+      const rt=document.getElementById('r-title');
+      rt.textContent=out.label;
+      rt.className='r-title t-'+out.tier;
+      document.getElementById('r-fortune').textContent='"'+fortune+'"';
+      rc.style.opacity='1';
+    },160);
+
+    if(out.tier==='legendary') toast('✨ Legendary — the rarest of fates!');
+    else if(streak===3) toast('🔥 3 blessings in a row!');
+    else if(streak===5) toast('⚡ Five-streak — the spirits favour you!');
+
+    btn.disabled=false;
+    document.getElementById('cast-lbl').textContent='Cast Again';
+  },1500);
+}
+</script>
 </body>
 </html>
