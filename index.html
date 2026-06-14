@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ritual of Fortune</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f2;
+      --color-text-primary: #1a1a18;
+      --color-text-secondary: #5f5e5a;
+      --color-border-tertiary: rgba(0,0,0,0.12);
+      --color-border-secondary: rgba(0,0,0,0.25);
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --font-sans: system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1a1a18;
+        --color-background-secondary: #242422;
+        --color-text-primary: #e8e6de;
+        --color-text-secondary: #9c9a92;
+        --color-border-tertiary: rgba(255,255,255,0.1);
+        --color-border-secondary: rgba(255,255,255,0.2);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--color-background-secondary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    #game { width: 100%; max-width: 480px; }
+    .altar {
+      background: var(--color-background-secondary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .subtitle { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.25rem; }
+    .ritual-circle { width: 160px; height: 160px; margin: 0 auto 1.25rem; position: relative; display: flex; align-items: center; justify-content: center; }
+    .ritual-circle svg { position: absolute; top: 0; left: 0; }
+    .center-symbol { font-size: 48px; z-index: 1; position: relative; transition: transform 0.4s ease; user-select: none; line-height: 1; }
+    .spin { animation: spinout 1.2s ease forwards; }
+    @keyframes spinout {
+      0%   { transform: rotate(0deg) scale(1); }
+      40%  { transform: rotate(360deg) scale(1.3); }
+      70%  { transform: rotate(700deg) scale(0.9); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+    .offerings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+    .offering-btn {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 10px 4px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      transition: all 0.15s;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .offering-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+    .offering-btn.selected { border-color: #7F77DD; color: #3C3489; background: #EEEDFE; }
+    .offering-btn .icon { font-size: 22px; }
+    .cast-btn {
+      width: 100%; padding: 12px; font-size: 15px; font-weight: 500;
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      cursor: pointer; color: var(--color-text-primary);
+      transition: all 0.15s; margin-bottom: 1rem;
+    }
+    .cast-btn:hover { background: var(--color-background-secondary); }
+    .cast-btn:active { transform: scale(0.98); }
+    .cast-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .result-card {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.25rem; min-height: 80px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 1rem; transition: opacity 0.3s;
+    }
+    .result-icon { font-size: 32px; flex-shrink: 0; }
+    .result-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 2px; }
+    .result-text { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+    .result-fortune { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; font-style: italic; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px; text-align: center; }
+    .stat-num { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+    .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+    .streak-bar { display: flex; gap: 4px; justify-content: center; margin: 0.75rem 0; }
+    .pip { width: 10px; height: 10px; border-radius: 50%; background: var(--color-border-tertiary); transition: background 0.3s; }
+    .pip.lit { background: #7F77DD; }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div class="altar">
+      <div class="title">The Ritual of Fortune</div>
+      <div class="subtitle">Choose your offering. Cast your fate.</div>
+      <div class="ritual-circle">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="74" fill="none" stroke="#CECBF6" stroke-width="1" stroke-dasharray="6 4"/>
+          <circle cx="80" cy="80" r="58" fill="none" stroke="#AFA9EC" stroke-width="0.5"/>
+          <circle cx="80" cy="80" r="40" fill="none" stroke="#CECBF6" stroke-width="0.5" stroke-dasharray="2 6"/>
+          <circle cx="80" cy="8"   r="4" fill="#7F77DD" opacity="0.6"/>
+          <circle cx="150" cy="80" r="3" fill="#AFA9EC" opacity="0.5"/>
+          <circle cx="80" cy="152" r="4" fill="#7F77DD" opacity="0.6"/>
+          <circle cx="10" cy="80"  r="3" fill="#AFA9EC" opacity="0.5"/>
+          <circle cx="130" cy="24" r="2.5" fill="#534AB7" opacity="0.4"/>
+          <circle cx="136" cy="136" r="2.5" fill="#534AB7" opacity="0.4"/>
+          <circle cx="24" cy="136" r="2.5" fill="#534AB7" opacity="0.4"/>
+          <circle cx="24" cy="24"  r="2.5" fill="#534AB7" opacity="0.4"/>
+        </svg>
+        <div class="center-symbol" id="symbol">🌑</div>
+      </div>
+      <div class="streak-bar">
+        <div class="pip" id="p0"></div>
+        <div class="pip" id="p1"></div>
+        <div class="pip" id="p2"></div>
+        <div class="pip" id="p3"></div>
+        <div class="pip" id="p4"></div>
+      </div>
+      <div class="offerings">
+        <button class="offering-btn" onclick="pick('candle','🕯️','candle')" id="o-candle"><span class="icon">🕯️</span>Candle</button>
+        <button class="offering-btn" onclick="pick('incense','🌿','incense')" id="o-incense"><span class="icon">🌿</span>Incense</button>
+        <button class="offering-btn" onclick="pick('crystal','💎','crystal')" id="o-crystal"><span class="icon">💎</span>Crystal</button>
+        <button class="offering-btn" onclick="pick('coin','🪙','coin')" id="o-coin"><span class="icon">🪙</span>Gold coin</button>
+        <button class="offering-btn" onclick="pick('flower','🌸','flower')" id="o-flower"><span class="icon">🌸</span>Blossom</button>
+        <button class="offering-btn" onclick="pick('feather','🪶','feather')" id="o-feather"><span class="icon">🪶</span>Feather</button>
+      </div>
+      <button class="cast-btn" id="cast-btn" onclick="cast()" disabled>Choose an offering first</button>
+    </div>
+    <div class="result-card" id="result-card">
+      <div class="result-icon" id="r-icon">🌑</div>
+      <div>
+        <div class="result-label">Awaiting your offering...</div>
+        <div class="result-text" id="r-text">The spirits are silent.</div>
+        <div class="result-fortune" id="r-fortune"></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-label">Rituals cast</div></div>
+      <div class="stat"><div class="stat-num" id="s-blessed">0</div><div class="stat-label">Blessings</div></div>
+      <div class="stat"><div class="stat-num" id="s-streak">0</div><div class="stat-label">Best streak</div></div>
+    </div>
+  </div>
+  <script>
+    const OUTCOMES = [
+      { tier:'legendary', icon:'✨', label:'Legendary Fortune', weight:3,
+        fortunes:['The universe bends in your favour.','A rare gift — the stars have aligned.','Fortune beyond measure comes your way.'] },
+      { tier:'blessed', icon:'🌟', label:'Blessed!', weight:18,
+        fortunes:['The spirits smile upon you today.','Good luck flows through your veins.','A bright omen shines above you.'] },
+      { tier:'favoured', icon:'🌙', label:'Favoured', weight:32,
+        fortunes:['A gentle push from the unseen realm.','Fortune favours the faithful.','Small blessings accumulate into greatness.'] },
+      { tier:'neutral', icon:'🌑', label:'The veil is thin…', weight:28,
+        fortunes:['The spirits observe in silence.','Neither shadow nor light — balance holds.','A moment of stillness before the tide.'] },
+      { tier:'cursed', icon:'🌫️', label:'Ill omen', weight:13,
+        fortunes:['A shadow passes — but shadows move on.','The ritual demands patience. Try again.','Fortune retreats before it returns.'] },
+      { tier:'doomed', icon:'💀', label:'Doom befalls you', weight:6,
+        fortunes:['The spirits demand a greater offering.','Dark forces intervene — resist and cast again.','Even doom is a teacher.'] },
+    ];
+    const OFFERING_BONUS = { candle:'blessed', crystal:'legendary', coin:'favoured', incense:'blessed', flower:'favoured', feather:'neutral' };
+    let selected = null, total = 0, blessings = 0, bestStreak = 0, currentStreak = 0;
+    function pick(id, icon, key) {
+      document.querySelectorAll('.offering-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('o-'+id).classList.add('selected');
+      selected = { key, icon };
+      const btn = document.getElementById('cast-btn');
+      btn.disabled = false;
+      btn.textContent = 'Cast the ritual';
+    }
+    function weightedRoll(key) {
+      const bonus = OFFERING_BONUS[key];
+      const weights = OUTCOMES.map(o => o.tier === bonus ? o.weight * 2.2 : o.weight);
+      const tot = weights.reduce((a,b)=>a+b,0);
+      let r = Math.random() * tot;
+      for (let i=0;i<OUTCOMES.length;i++){ r -= weights[i]; if(r<=0) return OUTCOMES[i]; }
+      return OUTCOMES[OUTCOMES.length-1];
+    }
+    function cast() {
+      if (!selected) return;
+      const btn = document.getElementById('cast-btn');
+      btn.disabled = true; btn.textContent = 'The ritual is turning…';
+      const sym = document.getElementById('symbol');
+      sym.textContent = selected.icon;
+      sym.classList.remove('spin');
+      void sym.offsetWidth;
+      sym.classList.add('spin');
+      setTimeout(()=>{
+        const outcome = weightedRoll(selected.key);
+        const fortune = outcome.fortunes[Math.floor(Math.random()*outcome.fortunes.length)];
+        total++;
+        const good = ['legendary','blessed','favoured'].includes(outcome.tier);
+        if (good) { blessings++; currentStreak++; } else { currentStreak=0; }
+        if (currentStreak > bestStreak) bestStreak = currentStreak;
+        document.getElementById('s-total').textContent = total;
+        document.getElementById('s-blessed').textContent = blessings;
+        document.getElementById('s-streak').textContent = bestStreak;
+        for(let i=0;i<5;i++) document.getElementById('p'+i).classList.toggle('lit', i < currentStreak);
+        sym.textContent = outcome.icon;
+        const rc = document.getElementById('result-card');
+        rc.style.opacity='0';
+        setTimeout(()=>{
+          document.getElementById('r-icon').textContent = outcome.icon;
+          document.querySelector('#result-card .result-label').textContent = 'The spirits have spoken:';
+          document.getElementById('r-text').textContent = outcome.label;
+          document.getElementById('r-fortune').textContent = '"' + fortune + '"';
+          rc.style.opacity='1';
+        },150);
+        btn.disabled = false;
+        btn.textContent = 'Cast again';
+      }, 1300);
+    }
+  </script>
+</body>
+</html>
